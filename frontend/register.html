@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription - Guid'Maroc</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow">
+        <div class="card-body">
+          <h3 class="text-center text-primary"><i class="fas fa-map-marked-alt me-2"></i>Guid'Maroc</h3>
+          <h5 class="text-center mb-4">Créer un compte</h5>
+          <form id="registerForm">
+            <div class="mb-3">
+              <label class="form-label">Nom</label>
+              <input type="text" class="form-control" id="nom" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Mot de passe</label>
+              <input type="password" class="form-control" id="password" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Budget indicatif (MAD)</label>
+              <input type="number" class="form-control" id="budget" value="0">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Préférences (ex: jardin, musée, plage)</label>
+              <input type="text" class="form-control" id="preferences" placeholder="mots-clés séparés par des espaces">
+            </div>
+            <button type="submit" class="btn btn-success w-100">S'inscrire</button>
+          </form>
+          <p class="text-center mt-3">Déjà inscrit ? <a href="login.html">Se connecter</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const nom = document.getElementById('nom').value;
+      const email = document.getElementById('email').value;
+      const mot_de_passe = document.getElementById('password').value;
+      const budget = parseFloat(document.getElementById('budget').value) || 0;
+      const preferences = document.getElementById('preferences').value || '';
+
+      const payload = { nom, email, mot_de_passe, budget, preferences };
+      try {
+          const res = await fetch('http://localhost:8001/api/auth/register', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+              alert('Inscription réussie ! Vous pouvez maintenant vous connecter.');
+              window.location.href = 'login.html';
+          } else {
+              const err = await res.json();
+              alert(err.detail || 'Erreur lors de l\'inscription');
+          }
+      } catch (e) {
+          alert('Erreur de connexion au serveur');
+      }
+  });
+</script>
+</body>
+</html>

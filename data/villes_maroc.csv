@@ -1,0 +1,11 @@
+id,nom,region,description,image_url,population,altitude
+1,Marrakech,Marrakech-Safi,Ville impériale célèbre pour sa médina et la place Jemaa el-Fna,https://example.com/marrakech.jpg,928850,466
+2,Fès,Fès-Meknès,Plus ancienne des villes impériales avec la plus vieille université du monde,https://example.com/fes.jpg,1112072,415
+3,Chefchaouen,Tanger-Tétouan-Al Hoceïma,La ville bleue nichée dans les montagnes du Rif,https://example.com/chefchaouen.jpg,45000,600
+4,Casablanca,Casablanca-Settat,Capital économique et plus grande ville du Maroc,https://example.com/casablanca.jpg,3752000,56
+5,Essaouira,Marrakech-Safi,Cité des alizés aux remparts historiques sur l'Atlantique,https://example.com/essaouira.jpg,77966,7
+6,Rabat,Rabat-Salé-Kénitra,Capitale administrative du Royaume du Maroc,https://example.com/rabat.jpg,577827,75
+7,Meknès,Fès-Meknès,Ville impériale connue pour ses ruines romaines de Volubilis,https://example.com/meknes.jpg,632079,549
+8,Agadir,Souss-Massa,Station balnéaire moderne sur la côte atlantique,https://example.com/agadir.jpg,600000,18
+9,Ouarzazate,Drâa-Tafilalet,Porte du désert et capitale du cinéma africain,https://example.com/ouarzazate.jpg,71067,1135
+10,Tanger,Tanger-Tétouan-Al Hoceïma,Ville du détroit entre l'Europe et l'Afrique,https://example.com/tanger.jpg,947952,15

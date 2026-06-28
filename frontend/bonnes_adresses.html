@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bonnes adresses - Guid'Maroc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html"><i class="fas fa-map-marked-alt me-2"></i>Guid'Maroc</a>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <h2 class="mb-4">⭐ Bonnes adresses</h2>
+    <p class="text-muted mb-4">Restaurants, hôtels et boutiques recommandés</p>
+
+    <div class="btn-group mb-4" role="group">
+        <button class="btn btn-outline-primary active" onclick="filterAdresses('all')">Toutes</button>
+        <button class="btn btn-outline-success" onclick="filterAdresses('Restaurant')">🍽️ Restaurants</button>
+        <button class="btn btn-outline-info" onclick="filterAdresses('Hôtel')">🏨 Hôtels</button>
+        <button class="btn btn-outline-warning" onclick="filterAdresses('Café')">☕ Cafés</button>
+        <button class="btn btn-outline-secondary" onclick="filterAdresses('Boutique')">🛍️ Boutiques</button>
+    </div>
+
+    <div id="adressesContainer" class="row">
+        <!-- Rempli par JS -->
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8001';
+
+    async function loadAdresses() {
+        const container = document.getElementById('adressesContainer');
+        try {
+            const res = await fetch(`${API_BASE}/api/bonnes_adresses`);
+            const adresses = await res.json();
+            if (adresses.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center text-muted">Aucune adresse enregistrée</div>';
+                return;
+            }
+            container.innerHTML = '';
+            adresses.forEach(a => {
+                const badgeColor = {
+                    'Restaurant': 'success',
+                    'Hôtel': 'info',
+                    'Café': 'warning',
+                    'Boutique': 'secondary'
+                }[a.categorie] || 'secondary';
+
+                container.innerHTML += `
+                    <div class="col-md-4 mb-4 adresse-card" data-categorie="${a.categorie}">
+                        <div class="card h-100 shadow-sm ${a.est_coup_de_coeur ? 'border-danger' : ''}">
+                            ${a.est_coup_de_coeur ? '<div class="card-header bg-danger text-white"><i class="fas fa-heart me-2"></i>Coup de cœur</div>' : ''}
+                            <img src="${a.photo || 'https://via.placeholder.com/300x150'}" class="card-img-top" style="height:150px; object-fit:cover;">
+                            <div class="card-body">
+                                <h5>${a.nom}</h5>
+                                <span class="badge bg-${badgeColor} mb-2">${a.categorie}</span>
+                                <p class="card-text small">${a.description || ''}</p>
+                                <p class="small"><i class="fas fa-map-pin"></i> ${a.adresse || 'Adresse non renseignée'}</p>
+                                ${a.telephone ? `<p class="small"><i class="fas fa-phone"></i> ${a.telephone}</p>` : ''}
+                                ${a.site_web ? `<a href="${a.site_web}" target="_blank" class="btn btn-sm btn-outline-primary">Visiter le site</a>` : ''}
+                                <span class="badge bg-secondary mt-2">${a.prix_moyen || '?'} MAD</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        } catch (e) {
+            container.innerHTML = '<div class="col-12 text-danger">Erreur de chargement</div>';
+        }
+    }
+
+    function filterAdresses(categorie) {
+        const cards = document.querySelectorAll('.adresse-card');
+        cards.forEach(card => {
+            if (categorie === 'all' || card.dataset.categorie === categorie) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAdresses);
+</script>
+</body>
+</html>

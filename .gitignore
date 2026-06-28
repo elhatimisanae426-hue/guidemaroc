@@ -1,0 +1,52 @@
+# Environnements virtuels
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# Fichiers Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.pyc
+
+# Variables d'environnement (contenant des secrets)
+.env
+*.env
+.env.local
+
+# Logs
+*.log
+
+# Bases de données locales
+*.db
+*.sqlite
+*.sqlite3
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Fichiers système
+Thumbs.db
+.DS_Store
+
+# Dossiers de build / distribution
+dist/
+build/
+*.egg-info/
+
+# Dossiers de tests / couverture
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Fichiers temporaires
+*.tmp
+*.temp

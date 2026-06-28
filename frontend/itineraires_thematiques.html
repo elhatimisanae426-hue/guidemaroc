@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itinéraires thématiques - Guid'Maroc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html"><i class="fas fa-map-marked-alt me-2"></i>Guid'Maroc</a>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <h2 class="mb-4">🗺️ Itinéraires thématiques</h2>
+    <p class="text-muted mb-4">Inspirés des itinéraires du Routard, découvrez le Maroc selon vos envies</p>
+
+    <div class="btn-group mb-4 flex-wrap" role="group">
+        <button class="btn btn-outline-primary active" onclick="filterItineraires('all')">Tous</button>
+        <button class="btn btn-outline-primary" onclick="filterItineraires('Culturel')">🏛️ Culturel</button>
+        <button class="btn btn-outline-success" onclick="filterItineraires('Nature')">🌿 Nature</button>
+        <button class="btn btn-outline-warning" onclick="filterItineraires('Gastronomique')">🍽️ Gastronomique</button>
+        <button class="btn btn-outline-danger" onclick="filterItineraires('Aventure')">🧗 Aventure</button>
+        <button class="btn btn-outline-info" onclick="filterItineraires('Détente')">🌊 Détente</button>
+    </div>
+
+    <div id="itinerairesContainer" class="row">
+        <!-- Rempli par JS -->
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8001';
+
+    async function loadItineraires() {
+        const container = document.getElementById('itinerairesContainer');
+        try {
+            const res = await fetch(`${API_BASE}/api/itineraires`);
+            const itineraires = await res.json();
+            if (itineraires.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center text-muted">Aucun itinéraire disponible</div>';
+                return;
+            }
+            container.innerHTML = '';
+            itineraires.forEach(it => {
+                const badgeColor = {
+                    'Culturel': 'primary',
+                    'Nature': 'success',
+                    'Gastronomique': 'warning',
+                    'Aventure': 'danger',
+                    'Détente': 'info'
+                }[it.thematique] || 'secondary';
+
+                container.innerHTML += `
+                    <div class="col-md-4 mb-4 itineraire-card" data-thematique="${it.thematique}">
+                        <div class="card h-100 shadow-sm">
+                            <img src="${it.photo || 'https://via.placeholder.com/300x180'}" class="card-img-top" style="height:180px; object-fit:cover;">
+                            <div class="card-body">
+                                <h5>${it.nom}</h5>
+                                <span class="badge bg-${badgeColor} mb-2">${it.thematique}</span>
+                                <p class="card-text small">${it.description || ''}</p>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted small"><i class="far fa-clock"></i> ${it.duree_conseillee} jours</span>
+                                    <span class="text-muted small"><i class="fas fa-wallet"></i> ${it.budget_estime} MAD</span>
+                                </div>
+                                <span class="badge bg-secondary mt-2">${it.niveau}</span>
+                                <button class="btn btn-sm btn-outline-primary mt-2 w-100" onclick="voirItineraire(${it.id})">Voir le détail</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        } catch (e) {
+            container.innerHTML = '<div class="col-12 text-danger">Erreur de chargement</div>';
+        }
+    }
+
+    function filterItineraires(thematique) {
+        const cards = document.querySelectorAll('.itineraire-card');
+        cards.forEach(card => {
+            if (thematique === 'all' || card.dataset.thematique === thematique) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        // Mettre à jour les boutons actifs
+        document.querySelectorAll('.btn-group .btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    function voirItineraire(id) {
+        window.location.href = `itineraire_detail.html?id=${id}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadItineraires);
+</script>
+</body>
+</html>

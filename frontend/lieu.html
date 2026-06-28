@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lieu - Guid'Maroc</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="index.html"><i class="fas fa-map-marked-alt me-2"></i>Guid'Maroc</a>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <h2 id="villeNom" class="mb-3"></h2>
+  <div id="lieuxContainer" class="row">
+    <!-- Rempli par JS -->
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const villeId = urlParams.get('ville_id');
+
+  async function loadLieux() {
+      if (!villeId) {
+          document.getElementById('lieuxContainer').innerHTML = '<div class="col-12 text-danger">ID de ville manquant</div>';
+          return;
+      }
+      try {
+          // Récupérer la ville
+          const villeRes = await fetch(`http://localhost:8001/api/villes/${villeId}`);
+          const ville = await villeRes.json();
+          document.getElementById('villeNom').textContent = `📍 ${ville.nom} - Lieux touristiques`;
+
+          // Récupérer les lieux
+          const lieuxRes = await fetch(`http://localhost:8001/api/villes/${villeId}/lieux`);
+          const lieux = await lieuxRes.json();
+          const container = document.getElementById('lieuxContainer');
+          if (lieux.length === 0) {
+              container.innerHTML = '<div class="col-12 text-center">Aucun lieu trouvé pour cette ville.</div>';
+              return;
+          }
+          container.innerHTML = '';
+          lieux.forEach(l => {
+              container.innerHTML += `
+                  <div class="col-md-4 mb-4">
+                      <div class="card h-100 shadow-sm">
+                          <img src="${l.photo_principale || 'https://via.placeholder.com/300x180'}" class="card-img-top" style="height:180px; object-fit:cover;">
+                          <div class="card-body">
+                              <h5>${l.nom}</h5>
+                              <span class="badge bg-secondary">${l.categorie || 'Non catégorisé'}</span>
+                              <p class="small mt-2">${l.description || ''}</p>
+                              <p><strong>Tarif :</strong> ${l.tarif} MAD</p>
+                              <p><strong>Localisation :</strong> ${l.localisation || 'Non renseignée'}</p>
+                              <p><strong>Horaires :</strong> ${l.horaires || 'Non renseignés'}</p>
+                              ${l.duree_visite ? `<p><strong>Durée conseillée :</strong> ${l.duree_visite} min</p>` : ''}
+                              ${l.niveau_difficulte ? `<p><strong>Niveau :</strong> ${l.niveau_difficulte}</p>` : ''}
+                              ${l.est_hors_sentiers ? '<span class="badge bg-warning text-dark">Hors des sentiers</span>' : ''}
+                              <button class="btn btn-sm btn-outline-primary mt-2" onclick="window.location.href='lieu_detail.html?id=${l.id}'">Voir plus</button>
+                          </div>
+                      </div>
+                  </div>
+              `;
+          });
+      } catch (e) {
+          document.getElementById('lieuxContainer').innerHTML = '<div class="col-12 text-danger">Erreur de chargement</div>';
+      }
+  }
+  document.addEventListener('DOMContentLoaded', loadLieux);
+</script>
+</body>
+</html>
